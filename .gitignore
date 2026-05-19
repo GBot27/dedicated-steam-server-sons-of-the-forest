@@ -1,0 +1,19 @@
+# Runtime data
+logs/
+saves/
+*.log
+
+# Game files (if bind-mounted instead of named volumes)
+gamefiles/
+steamcmd/
+
+# Secrets
+.env
+
+# Claude Code
+.claude/
+CLAUDE.md
+
+# OS / editor noise
+.DS_Store
+__pycache__/

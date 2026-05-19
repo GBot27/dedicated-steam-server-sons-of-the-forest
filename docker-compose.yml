@@ -1,0 +1,51 @@
+services:
+  sonsoftheforest:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: sotf-server:local
+    container_name: sonsoftheforest
+    restart: unless-stopped
+    env_file:
+      - .env
+
+    # ── Resource limits ────────────────────────────────
+    deploy:
+      resources:
+        limits:
+          cpus: "4.0"
+          memory: 12G
+        reservations:
+          memory: 2G
+
+    # ── Ports ──────────────────────────────────────────
+    ports:
+      - "8766:8766/udp"
+      - "27016:27016/udp"
+      - "9700:9700/udp"
+
+# ── Volumes ────────────────────────────────────────
+    volumes:
+      - ./config:/data/config:ro       # config is read-only inside
+      - ./saves:/data/saves
+      - ./logs:/data/logs
+      - steamcmd_cache:/opt/steamcmd   # cache SteamCMD between rebuilds
+      - gamefiles:/opt/sonsoftheforest # persist game files
+      - wineprefix:/home/steam/.wine   # persist Wine prefix and server-created configs
+
+    # ── Security hardening ─────────────────────────────
+    cap_drop:
+      - ALL
+    cap_add:
+      - SETUID
+      - SETGID
+    read_only: false                   # Wine needs write access to prefix
+    tmpfs:
+      - /tmp:size=256m,mode=1777
+    security_opt:
+      - no-new-privileges:true
+
+volumes:
+  steamcmd_cache:
+  gamefiles:
+  wineprefix:
